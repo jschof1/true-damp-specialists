@@ -47,6 +47,6 @@ export const postFormSubmission = async (
 
   await requireConfirmedReceipt(response);
 
-  if (endpoint === formEndpoints.contact || endpoint === formEndpoints.quote) trackEvent("Enquiry Submitted");
+  if (endpoint === formEndpoints.contact || endpoint === formEndpoints.quote) trackEvent("Website Enquiry Accepted");
   return response;
 };

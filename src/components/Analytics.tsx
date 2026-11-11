@@ -16,8 +16,8 @@ export function Analytics() {
     const onClick = (event: MouseEvent) => {
       const link = event.target instanceof Element ? event.target.closest("a") : null;
       const href = link?.getAttribute("href") || "";
-      if (href.startsWith("tel:")) trackEvent("Phone Click");
-      if (href.startsWith("mailto:")) trackEvent("Email Click");
+      if (href.startsWith("tel:")) trackEvent("Website Phone Click");
+      if (href.startsWith("mailto:")) trackEvent("Website Email Click");
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

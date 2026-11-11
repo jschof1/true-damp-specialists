@@ -35,10 +35,10 @@ test('only successful contact or quote responses emit enquiries, with no payload
       headers: { 'Content-Type': 'application/json' },
     });
     await postFormSubmission(formEndpoints.contact, { email: 'private@example.com' });
-    assert.deepEqual(events, [['Enquiry Submitted', { u: 'https://truedampspecialists.co.uk/contact/' }]]);
+    assert.deepEqual(events, [['Website Enquiry Accepted', { u: 'https://truedampspecialists.co.uk/contact/' }]]);
     window.plausible = () => { throw new Error('blocked analytics'); };
     await postFormSubmission(formEndpoints.quote, {});
-    assert.doesNotThrow(() => trackEvent('Phone Click'));
+    assert.doesNotThrow(() => trackEvent('Website Phone Click'));
   } finally {
     globalThis.fetch = oldFetch;
     Reflect.deleteProperty(globalThis, 'window');
