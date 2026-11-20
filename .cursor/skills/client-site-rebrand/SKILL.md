@@ -3,6 +3,14 @@ name: client-site-rebrand
 description: "Rebrand an existing Vite + React + Tailwind + shadcn template site for a new client using a single business brief document. Covers data files, hardcoded component strings, forms, schema markup, theme, SEO metadata, image prompt generation, and build verification. Use this skill whenever the user wants to update, rebrand, reskin, or repurpose a template website for a new client — even if they just say 'update the site with this doc' or 'rebrand for new client' or 'apply this brief'. Also trigger when the user provides a markdown file with business details and expects the site to be rebuilt around it. This skill is designed for the UK Trade Leads / Aspect Studio template architecture but works for any data-driven React site with centralized content files."
 ---
 
+## UK Trade Leads website work
+
+When working from the original standalone checkout, resolve client website development and releases in the monorepo. This checkout remains available for original source evidence, review bots and guarded content sync. The website workroot is `jschof1/uktl-client-sites/sites/true-damp-specialists`. Read the monorepo's `AGENTS.md`, `README.md` and `docs/cutover.md` for current lifecycle, publisher and site-specific instructions. Add the site to the MacBook sparse checkout as needed, or use a fresh Mini worktree from `origin/main`.
+
+Treat file paths and template procedures below as relative to the selected site folder. For an active monorepo site run the root `node tools/sites.mjs check --site true-damp-specialists`, `node tools/sites.mjs build --site true-damp-specialists --test` and `npm test` under the light resource guard. For any release, follow the monorepo's build, check-readback, prepare and deploy dry run. Execution requires Jack's explicit go-ahead for the site. Check the registry gates for sites still awaiting cutover.
+
+For a new UKTL client, prepare its source for `sites/<id>`. The monorepo documents existing source import and cutover, but greenfield registration and first release need a decision from its owner. Treat any standalone creation or publish commands below as historical.
+
 # Client Site Rebrand
 
 Take an existing template site and rebrand it completely for a new client using a single business brief document.
