@@ -7,7 +7,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // The URL to the Google Maps place (Total Wraps and Tints Ltd)
-const URL = "https://www.google.com/maps/place/Total+Wraps+and+Tints+Ltd";
+const GOOGLE_PLACE_URL = "https://g.page/r/CU-GUEpjknolEBM";
 
 async function main() {
   console.log("Starting Puppeteer scraper...");
@@ -18,6 +18,15 @@ async function main() {
 
   try {
     const page = await browser.newPage();
+    let reviewHttpError: number | undefined;
+    page.on("response", (response) => {
+      const url = new URL(response.url());
+      const isGoogle = url.hostname === "google.com" || url.hostname.endsWith(".google.com");
+      const isReviews = /listugcposts|listentitiesreviews|GetLocalBoqProxy/i.test(url.pathname);
+      if (isGoogle && isReviews && response.status() >= 400) {
+        reviewHttpError ??= response.status();
+      }
+    });
     
     // Set viewport to a reasonable size
     await page.setViewport({ width: 1280, height: 800 });
@@ -25,8 +34,11 @@ async function main() {
     // Set a user agent to look like a real browser
     await page.setUserAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36');
 
-    console.log(`Navigating to ${URL}...`);
-    await page.goto(URL, { waitUntil: 'networkidle2', timeout: 60000 });
+    console.log(`Navigating to ${GOOGLE_PLACE_URL}...`);
+    const navigation = await page.goto(GOOGLE_PLACE_URL, { waitUntil: 'networkidle2', timeout: 60000 });
+    if (!navigation?.ok()) {
+      throw new Error(`Google Maps navigation failed with HTTP ${navigation?.status() ?? "unavailable"}.`);
+    }
 
     // Handle Cookie Consent
     // Look for buttons with text "Accept all" or similar
@@ -137,6 +149,10 @@ async function main() {
       });
     });
 
+    if (reviewHttpError !== undefined) {
+      throw new Error(`Google Maps reviews request failed with HTTP ${reviewHttpError}.`);
+    }
+
     console.log(`Extracted ${reviews.length} reviews.`);
 
     if (reviews.length > 0) {
@@ -155,18 +171,18 @@ async function main() {
         );
         console.log(`Saved ${validReviews.length} valid reviews to src/data/reviews.json`);
       } else {
-        console.warn("No valid reviews found after filtering.");
+        throw new Error("No valid reviews found after filtering.");
       }
     } else {
-      console.warn("No reviews extracted.");
+      throw new Error("No reviews extracted.");
     }
 
-  } catch (error) {
-    console.error("Error during scraping:", error);
-    process.exit(1);
   } finally {
     await browser.close();
   }
 }
 
-main();
+main().catch((error) => {
+  console.error("Error during scraping:", error);
+  process.exitCode = 1;
+});
